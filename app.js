@@ -3,6 +3,7 @@ import { Server } from "socket.io";
 import { initializeSocketIO } from "./socket/index.js";
 import http from "node:http";
 import { configDotenv } from "dotenv";
+import cors from "cors"
 import morgan from "morgan";
 configDotenv();
 const app = express();
@@ -11,6 +12,13 @@ import connectDB from "./config/db.js";
 import cookieParser from "cookie-parser";
 import chatRouter from "./routes/chat.route.js";
 import messageRouter from "./routes/message.route.js";
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+  })
+);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
