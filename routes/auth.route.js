@@ -1,4 +1,5 @@
 import express from "express";
+import { upload } from "../middlewares/multer.middleware.js";
 const router = express.Router();
 import {
     loginController,
@@ -7,7 +8,7 @@ import {
     refreshAccessTokenController
 } from "../controllers/auth.controllers.js";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
-router.post("/sign-up", signupController);
+router.post("/sign-up",upload.single("avatar"),signupController);
 router.post("/login", loginController);
 router.post("/logout",verifyJWT, logoutController);
 router.post("/refreshToken",refreshAccessTokenController);
