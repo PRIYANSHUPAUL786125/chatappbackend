@@ -12,7 +12,7 @@ export const getAllChat = asyncHandler(async (req, res) => {
     const userId = req.user._id;
     const chat = await Chat.find({
         participants: userId,
-    });
+    }).populate("participants","username email image");
     res.status(201).json(new ApiResponse(201, chat, "all the chats of user"));
 });
 export const searchAvailUsers = asyncHandler(async (req, res) => {
@@ -21,26 +21,27 @@ export const searchAvailUsers = asyncHandler(async (req, res) => {
         throw new ApiError("username is required");
     }
     const users = await User.find({
-        username: { $regex: username, $options: 1 }, //this is for regular expression search
+        username: { $regex: username, $options: "i" }, //this is for regular expression search
     });
     res.status(200).json(
         new ApiResponse(201, users, "all the users with username"),
     );
 });
 export const createOrGetAOneOnOneChat = asyncHandler(async (req, res) => {
-    const { recieverId } = req.params;
+    const {  receiverId} = req.params;
+    // console.log(receiverId);
     const senderId = req.user._id;
-    const user = await User.findById(recieverId);
+    const user = await User.findById(receiverId);
     if (!user) {
         throw new ApiError(401, "user doesnt exists");
     }
     let chat = await Chat.find({
-        participants: { $all: [recieverId, senderId] },
+        participants: { $all: [ receiverId, senderId] },
         isGroup: false,
     });
     if (chat.length === 0) {
         chat = await Chat.create({
-            participants: [recieverId, senderId],
+            participants: [receiverId, senderId],
         });
     }
     res.status(200).json(

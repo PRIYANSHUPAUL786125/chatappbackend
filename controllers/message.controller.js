@@ -24,10 +24,10 @@ export const getAllMessages = asyncHandler(async (req, res) => {
 
     const messages = await Message.find({
         chat: chatId,
-    })
+    }).populate("chat")
         .populate("sender", "username email")
         .sort({ createdAt: 1 });
-
+        // console.log(messages);
     return res
         .status(200)
         .json(new ApiResponse(200, messages, "Messages fetched successfully"));

@@ -3,7 +3,7 @@ import { Server } from "socket.io";
 import { initializeSocketIO } from "./socket/index.js";
 import http from "node:http";
 import { configDotenv } from "dotenv";
-import cors from "cors"
+import cors from "cors";
 import morgan from "morgan";
 configDotenv();
 const app = express();
@@ -13,10 +13,10 @@ import cookieParser from "cookie-parser";
 import chatRouter from "./routes/chat.route.js";
 import messageRouter from "./routes/message.route.js";
 app.use(
-  cors({
-    origin: "http://localhost:5173",
-    credentials: true,
-  })
+    cors({
+        origin: "http://localhost:5173",
+        credentials: true,
+    }),
 );
 
 app.use(express.json());
@@ -26,12 +26,13 @@ app.use(morgan("dev"));
 connectDB();
 app.use("/api/auth", authRouter);
 app.use("/api/chat", chatRouter);
-app.use("/api/message",messageRouter)
+app.use("/api/message", messageRouter);
 const port = process.env.PORT || 3000;
 const server = http.createServer(app);
 const io = new Server(server, {
     cors: {
-        origin: "*",
+        origin: "http://localhost:5173",
+        credentials: true,
     },
 });
 app.set("io", io);

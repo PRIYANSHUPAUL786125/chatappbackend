@@ -1,6 +1,6 @@
 import express, { application } from "express";
 const router = express.Router();
-import {verifyJWT} from "../middlewares/auth.middleware.js";
+import { verifyJWT } from "../middlewares/auth.middleware.js";
 import {
     getAllChat,
     searchAvailUsers,
@@ -10,8 +10,9 @@ import {
     renameGroupChat,
     deleteGroupChat,
     addNewParticipantInGroupChat,
-    removeParticipantFromGroupChat,deleteOneOnOneChat,
-    leaveGroupChat
+    removeParticipantFromGroupChat,
+    deleteOneOnOneChat,
+    leaveGroupChat,
 } from "../controllers/chat.controller.js";
 import { validate } from "../middlewares/zod.middleware.js";
 import { createGroupChatSchema } from "../validators/chat.validators.js";
@@ -19,7 +20,9 @@ import { validateReceiverId } from "../middlewares/validateId.middleware.js";
 router.use(verifyJWT);
 router.route("/").get(getAllChat);
 router.route("/users").get(searchAvailUsers);
-router.route("/chat/:receiverId", validateReceiverId, createOrGetAOneOnOneChat);
+router
+    .route("/users/:receiverId")
+    .get(validateReceiverId, createOrGetAOneOnOneChat);
 router.route("/group").post(validate(createGroupChatSchema), createAGroupChat);
 router
     .route("/group/:chatId")
@@ -30,11 +33,7 @@ router
     .route("/group/:chatId/:participantId")
     .post(addNewParticipantInGroupChat)
     .delete(removeParticipantFromGroupChat);
-router
-    .route("/leave/group/:chatId")
-    .delete(leaveGroupChat);
-router
-  .route("/remove/:chatId")
-  .delete( deleteGroupChat);
+router.route("/leave/group/:chatId").delete(leaveGroupChat);
+router.route("/remove/:chatId").delete(deleteGroupChat);
 
 export default router;

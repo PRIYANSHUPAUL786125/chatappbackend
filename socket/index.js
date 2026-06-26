@@ -1,11 +1,13 @@
 import * as cookie from "cookie";
+import { parseCookie } from "cookie";
 import jwt from "jsonwebtoken";
 import { User } from "../models/user.model.js";
 
 export const initializeSocketIO = (io) => {
   io.on("connection", async (socket) => {
     try {
-      const cookies = cookie.parse(
+     console.log("🟢 Socket connection attempt detected:", socket.id);
+      const cookies = parseCookie(
         socket.handshake.headers.cookie || ""
       );
 
@@ -33,6 +35,7 @@ export const initializeSocketIO = (io) => {
       );
 
       socket.on("join-chat", (chatId) => {
+        console.log(chatId)
         socket.join(chatId);
 
         console.log(

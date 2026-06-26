@@ -35,7 +35,7 @@ const messageSchema = new mongoose.Schema(
       index: true,
     },
 
-    text: {
+    content: {
       type: String,
       trim: true,
       maxlength: 5000,

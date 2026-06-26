@@ -1,7 +1,8 @@
-
 import asyncHandler from "../utils/asyncHandler.js";
+import ApiError from "../utils/ApiError.js";
 import jwt from "jsonwebtoken";
 import { User } from "../models/user.model.js";
+
 const verifyJWT = asyncHandler(async (req, res, next) => {
     const token =
         req.cookies?.accessToken ||
@@ -17,10 +18,20 @@ const verifyJWT = asyncHandler(async (req, res, next) => {
         );
     }
 
-    const decoded = jwt.verify(
-        token,
-        process.env.ACCESS_TOKEN_SECRET
-    );
+    let decoded;
+    try {
+        // Wrap the verification so we can safely intercept JWT-specific errors
+        decoded = jwt.verify(
+            token,
+            process.env.ACCESS_TOKEN_SECRET
+        );
+    } catch (error) {
+        if (error.name === "TokenExpiredError") {
+            // This ensures your frontend interceptor catches a 401 status code
+            throw new ApiError(401, "jwt expired"); 
+        }
+        throw new ApiError(401, "Invalid access token");
+    }
 
     const user = await User.findById(
         decoded._id
@@ -37,4 +48,4 @@ const verifyJWT = asyncHandler(async (req, res, next) => {
     next();
 });
 
-export {verifyJWT};
+export { verifyJWT };

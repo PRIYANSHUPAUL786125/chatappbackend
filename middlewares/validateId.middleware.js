@@ -1,3 +1,4 @@
+import { receiverIdSchema } from "../validators/chat.validators.js";
 export const validateReceiverId = (req, res, next) => {
   const result = receiverIdSchema.safeParse(req.params);
 
